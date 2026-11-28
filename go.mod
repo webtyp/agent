@@ -5,7 +5,7 @@ go 1.26.8
 require (
 	webtyp.com/agentcontext v0.3.3
 	webtyp.com/context v0.0.23
-	webtyp.com/fmt v1.0.3
+	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40
 	webtyp.com/llm v0.2.0
 	webtyp.com/mcp v0.3.28
@@ -23,6 +23,6 @@ require (
 	webtyp.com/events v0.1.15 // indirect
 	webtyp.com/fetch v0.1.30 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
-	webtyp.com/router v0.5.9 // indirect
+	webtyp.com/router v0.5.10 // indirect
 	webtyp.com/storage v0.2.3 // indirect
 )
