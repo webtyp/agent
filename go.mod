@@ -24,7 +24,7 @@ require (
 	webtyp.com/fetch v0.1.30 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/router v0.5.10 // indirect
+	webtyp.com/router v0.5.11 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
 	webtyp.com/storage v0.2.8 // indirect
 )
