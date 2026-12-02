@@ -27,11 +27,11 @@ type mcpRegistry struct {
 	localTools   []Tool
 	mcpTools     []mcpToolEntry
 	screenSource ToolSource
-	screenTools  []ScreenTool
+	screenTools  []llm.ToolDef
 	mu           sync.RWMutex
 }
 
-func (r *mcpRegistry) setScreenTools(src ToolSource, tools []ScreenTool) {
+func (r *mcpRegistry) setScreenTools(src ToolSource, tools []llm.ToolDef) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.screenSource = src
@@ -43,7 +43,7 @@ func (r *mcpRegistry) asksFirst(name string) bool {
 	defer r.mu.RUnlock()
 	for _, t := range r.screenTools {
 		if t.Name == name {
-			return t.AskFirst
+			return t.AsksFirst
 		}
 	}
 	for _, t := range r.localTools {
@@ -139,13 +139,7 @@ func (r *mcpRegistry) getTools() []llm.ToolDef {
 		tools = append(tools, t.Def)
 	}
 
-	for _, t := range r.screenTools {
-		tools = append(tools, llm.ToolDef{
-			Name:        t.Name,
-			Description: t.Description,
-			InputSchema: t.InputSchema,
-		})
-	}
+	tools = append(tools, r.screenTools...)
 
 	return tools
 }

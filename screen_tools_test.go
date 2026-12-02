@@ -11,13 +11,13 @@ import (
 )
 
 type fakeScreenSource struct {
-	tools      []agent.ScreenTool
+	tools      []llm.ToolDef
 	calledName string
 	calledArgs string
 	result     string
 }
 
-func (f *fakeScreenSource) Available() []agent.ScreenTool { return f.tools }
+func (f *fakeScreenSource) Available() []llm.ToolDef { return f.tools }
 
 func (f *fakeScreenSource) Run(_ *context.Context, name, inputJSON string) (string, error) {
 	f.calledName = name
@@ -92,20 +92,20 @@ func testTexts() agent.Texts {
 
 func TestAgent_ScreenTools_UpdateExecutesAndDeleteAsksFirst(t *testing.T) {
 	src := &fakeScreenSource{
-		tools: []agent.ScreenTool{
+		tools: []llm.ToolDef{
 			{
 				Name:        "service_catalog.specialty.update",
 				Description: "Change a specialty",
 				InputSchema: `{"type":"object","properties":{"which":{"type":"string"},"color":{"type":"string"}},"required":["which","color"]}`,
 				ReadOnly:    false,
-				AskFirst:    false,
+				AsksFirst:   false,
 			},
 			{
 				Name:        "service_catalog.specialty.delete",
 				Description: "Delete a specialty",
 				InputSchema: `{"type":"object","properties":{"which":{"type":"string"}},"required":["which"]}`,
 				ReadOnly:    false,
-				AskFirst:    true,
+				AsksFirst:   true,
 			},
 		},
 		result: `{"name":"Pediatría","color":"verde"}`,
@@ -142,13 +142,13 @@ func TestAgent_ScreenTools_UpdateExecutesAndDeleteAsksFirst(t *testing.T) {
 		Help:   "Administra las especialidades.",
 	})
 
-	// 1. Update (AskFirst=false) executes directly with ResponseSchema + D19 context.
+	// 1. Update (AsksFirst=false) executes directly with ResponseSchema + D19 context.
 	reply, err := a.Run(context.Background(), "s1", "Cambia el color de Pediatría a verde")
 	if err != nil {
 		t.Fatalf("Run update: %v", err)
 	}
 	if len(reply.Pending) != 0 {
-		t.Fatalf("update with AskFirst=false must not pause, got pending %#v", reply.Pending)
+		t.Fatalf("update with AsksFirst=false must not pause, got pending %#v", reply.Pending)
 	}
 	if src.calledName != "service_catalog.specialty.update" || src.calledArgs != `{"which":"Pediatría","color":"verde"}` {
 		t.Fatalf("unexpected tool call: %s(%s)", src.calledName, src.calledArgs)
@@ -163,7 +163,7 @@ func TestAgent_ScreenTools_UpdateExecutesAndDeleteAsksFirst(t *testing.T) {
 		t.Fatalf("unexpected reply text: %q", reply.Text)
 	}
 
-	// 2. Delete (AskFirst=true, consequentialHint) MUST pause for confirmation (D12).
+	// 2. Delete (AsksFirst=true, consequentialHint) MUST pause for confirmation (D12).
 	src.calledName = ""
 	decider.choice = 1 // index 1 = delete
 	writer.argsOut = `{"which":"Nutrición"}`

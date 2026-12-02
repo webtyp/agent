@@ -7,19 +7,11 @@ import (
 	"webtyp.com/llm"
 )
 
-// ScreenTool describes one tool currently exposed by the open screen (read via WebMCP).
-type ScreenTool struct {
-	Name        string
-	Description string
-	InputSchema string
-	ReadOnly    bool // WebMCP annotations.readOnlyHint
-	AskFirst    bool // WebMCP annotations.consequentialHint (D12)
-}
-
-// ToolSource reads and executes the tools registered on the active screen.
-// In the browser, webtyp/webmcp's reader side implements it; in tests, an in-memory fake does.
+// ToolSource reads and executes the tools registered on the active screen: each is an llm.ToolDef whose AsksFirst
+// (WebMCP consequentialHint, D12) makes the agent pause for the person's confirmation.
+// In the browser, webtyp.com/webmcp's reader side implements it; in tests, an in-memory fake does.
 type ToolSource interface {
-	Available() []ScreenTool
+	Available() []llm.ToolDef
 	Run(ctx *context.Context, name, inputJSON string) (string, error)
 }
 
@@ -57,7 +49,7 @@ func (a *Agent) syncScreenTools(ctx *context.Context) error {
 		return nil
 	}
 	avail := a.cfg.ScreenTools.Available()
-	filtered := make([]ScreenTool, 0, len(avail))
+	filtered := make([]llm.ToolDef, 0, len(avail))
 	for _, t := range avail {
 		if a.hasEnabledFilter && !containsName(a.enabledTools, t.Name) {
 			continue
