@@ -24,9 +24,39 @@ type mcpToolEntry struct {
 }
 
 type mcpRegistry struct {
-	localTools []Tool
-	mcpTools   []mcpToolEntry
-	mu         sync.RWMutex
+	localTools   []Tool
+	mcpTools     []mcpToolEntry
+	screenSource ToolSource
+	screenTools  []ScreenTool
+	mu           sync.RWMutex
+}
+
+func (r *mcpRegistry) setScreenTools(src ToolSource, tools []ScreenTool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.screenSource = src
+	r.screenTools = tools
+}
+
+func (r *mcpRegistry) asksFirst(name string) bool {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for _, t := range r.screenTools {
+		if t.Name == name {
+			return t.AskFirst
+		}
+	}
+	for _, t := range r.localTools {
+		if t.Name() == name {
+			return t.Action() != model.Read
+		}
+	}
+	for _, entry := range r.mcpTools {
+		if entry.Def.Name == name {
+			return !entry.ReadOnly
+		}
+	}
+	return true
 }
 
 func newMCPRegistry() *mcpRegistry {
@@ -91,22 +121,6 @@ func (r *mcpRegistry) addMCPClient(ctx *context.Context, client mcpCaller) error
 	return nil
 }
 
-func (r *mcpRegistry) readOnly(name string) bool {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	for _, t := range r.localTools {
-		if t.Name() == name {
-			return t.Action() == model.Read
-		}
-	}
-	for _, entry := range r.mcpTools {
-		if entry.Def.Name == name {
-			return entry.ReadOnly
-		}
-	}
-	return false
-}
-
 func (r *mcpRegistry) getTools() []llm.ToolDef {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
@@ -123,6 +137,14 @@ func (r *mcpRegistry) getTools() []llm.ToolDef {
 
 	for _, t := range r.mcpTools {
 		tools = append(tools, t.Def)
+	}
+
+	for _, t := range r.screenTools {
+		tools = append(tools, llm.ToolDef{
+			Name:        t.Name,
+			Description: t.Description,
+			InputSchema: t.InputSchema,
+		})
 	}
 
 	return tools
@@ -149,7 +171,22 @@ func (r *mcpRegistry) execute(ctx *context.Context, name string, argsJSON string
 			}
 		}
 	}
+	var hasScreen bool
+	var screenSrc ToolSource
+	if local == nil && !hasMCP {
+		for _, t := range r.screenTools {
+			if t.Name == name {
+				hasScreen = true
+				screenSrc = r.screenSource
+				break
+			}
+		}
+	}
 	r.mu.RUnlock()
+
+	if hasScreen && screenSrc != nil {
+		return screenSrc.Run(ctx, name, argsJSON)
+	}
 
 	if local != nil {
 		return local.Execute(ctx, argsJSON)

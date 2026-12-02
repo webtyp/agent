@@ -1,4 +1,4 @@
-> **Historical, executed.** Written when the project was named `tinywasm` (now `webtyp`) and
+> **Historical, executed.** Written when the project was named `webtyp` (now `webtyp`) and
 > memory used SQLite (now `webtyp/agentmemory` over `orm` + `ddl`). Kept unchanged as a record;
 > do not follow its paths or dependencies.
 
@@ -6,12 +6,12 @@
 
 ## Context
 
-The isomorphic package policy in `tinywasm/agent` is correct: the agent should use `tinywasm/context` and `tinywasm/time` instead of stdlib. The previous analysis that declared these packages "incompatible" was wrong — the correct fix is to **update the libraries** to expose the APIs needed by the agent package, not to abandon the policy.
+The isomorphic package policy in `webtyp/agent` is correct: the agent should use `webtyp/context` and `webtyp/time` instead of stdlib. The previous analysis that declared these packages "incompatible" was wrong — the correct fix is to **update the libraries** to expose the APIs needed by the agent package, not to abandon the policy.
 
 Three libraries are involved:
-1. **`tinywasm/context`** — missing a backend compatibility layer and missing `context.Context` interface compliance on WASM.
-2. **`tinywasm/time`** — missing `Duration` type, time constants (`Second`, `Minute`, `Millisecond`), and helper functions (`UnixSec`, `Since`, `Milliseconds`).
-3. **`tinywasm/agent`** — needs to be refactored to use the updated isomorphic packages.
+1. **`webtyp/context`** — missing a backend compatibility layer and missing `context.Context` interface compliance on WASM.
+2. **`webtyp/time`** — missing `Duration` type, time constants (`Second`, `Minute`, `Millisecond`), and helper functions (`UnixSec`, `Since`, `Milliseconds`).
+3. **`webtyp/agent`** — needs to be refactored to use the updated isomorphic packages.
 
 This plan creates a documentation spec (`.md` plan file) inside each library, then executes the agent refactor.
 
@@ -25,36 +25,36 @@ Restore the original isomorphic policy (lines 13 and 51–54). Replace the curre
 
 ```
 - **Isomorphic Package Policy:** This library runs on both backend and WASM. Always prefer
-  tinywasm/ packages over stdlib: github.com/tinywasm/fmt (replaces fmt, errors, strings, strconv),
-  github.com/tinywasm/json (replaces encoding/json), github.com/tinywasm/context (replaces context),
-  github.com/tinywasm/time (replaces time). Use stdlib directly only for packages without a
-  tinywasm/ equivalent (net/http, sync). Allowed external packages: modernc.org/sqlite.
+  webtyp/ packages over stdlib: github.com/webtyp/fmt (replaces fmt, errors, strings, strconv),
+  github.com/webtyp/json (replaces encoding/json), github.com/webtyp/context (replaces context),
+  github.com/webtyp/time (replaces time). Use stdlib directly only for packages without a
+  webtyp/ equivalent (net/http, sync). Allowed external packages: modernc.org/sqlite.
 ```
 
 Production Dependencies (v1):
 ```
-- github.com/tinywasm/fmt, github.com/tinywasm/context, github.com/tinywasm/time (isomorphic)
+- github.com/webtyp/fmt, github.com/webtyp/context, github.com/webtyp/time (isomorphic)
 - modernc.org/sqlite (pure Go SQLite driver)
 - github.com/google/uuid (ID generation)
 ```
 
-> Note on `tinywasm/json`: Not yet implemented. Until it exists, `encoding/json` is used directly in backend-only files (memory.go, mcp_client.go, mcp_registry.go) — these use SQLite/HTTP which are already backend-only. This will be resolved when `tinywasm/json` is created.
+> Note on `webtyp/json`: Not yet implemented. Until it exists, `encoding/json` is used directly in backend-only files (memory.go, mcp_client.go, mcp_registry.go) — these use SQLite/HTTP which are already backend-only. This will be resolved when `webtyp/json` is created.
 
 ---
 
 ## Step 2: Create `context/docs/BACKEND_COMPAT.md`
 
-**Path:** `/home/cesar/Dev/Pkg/tinywasm/context/docs/BACKEND_COMPAT.md`
+**Path:** `/home/cesar/Dev/Pkg/webtyp/context/docs/BACKEND_COMPAT.md`
 
-This file is the implementation plan for the `tinywasm/context` refactor. Full content to create:
+This file is the implementation plan for the `webtyp/context` refactor. Full content to create:
 
 ```markdown
 # Implementation Plan: Backend Compatibility Refactor
 
 ## Context
 
-The `tinywasm/context` package currently exposes only a custom WASM-optimized `*Context` struct
-that is incompatible with the stdlib `context.Context` interface. Libraries like `tinywasm/agent`
+The `webtyp/context` package currently exposes only a custom WASM-optimized `*Context` struct
+that is incompatible with the stdlib `context.Context` interface. Libraries like `webtyp/agent`
 that use SQLite and net/http require stdlib `context.Context` on the backend. This plan adds a
 dual build-tag implementation so that on backend, `Context` IS `context.Context` (type alias),
 and on WASM, `Context` is a `*tinyCtx` struct that satisfies the `context.Context` interface.
@@ -120,7 +120,7 @@ func WithValue(parent Context, key, value string) Context {
 }
 ```
 
-> `WithTimeout` imports stdlib `time` internally (unexported, no conflict with tinywasm/time).
+> `WithTimeout` imports stdlib `time` internally (unexported, no conflict with webtyp/time).
 
 ## WASM File: `frontWasm.go` (wasm)
 
@@ -131,7 +131,7 @@ package context
 
 import (
     "time"
-    "github.com/tinywasm/fmt"
+    "github.com/webtyp/fmt"
 )
 
 // tinyCtx is the minimalist WASM context. No channels, no maps, fixed 16 pairs.
@@ -255,7 +255,7 @@ func WithValueCtx(parent Context, key, value string) (*tinyCtx, error) {
 ## Verification
 
 ```bash
-cd /home/cesar/Dev/Pkg/tinywasm/context && gotest .
+cd /home/cesar/Dev/Pkg/webtyp/context && gotest .
 ```
 All tests must pass. Then publish with `gopush`.
 ```
@@ -264,15 +264,15 @@ All tests must pass. Then publish with `gopush`.
 
 ## Step 3: Create `time/docs/DURATION_SUPPORT.md`
 
-**Path:** `/home/cesar/Dev/Pkg/tinywasm/time/docs/DURATION_SUPPORT.md`
+**Path:** `/home/cesar/Dev/Pkg/webtyp/time/docs/DURATION_SUPPORT.md`
 
 ```markdown
 # Implementation Plan: Duration Type and Backend Compat Extensions
 
 ## Context
 
-The `tinywasm/agent` package (and other backend libraries) need to use `tinywasm/time` instead of
-stdlib `time` for timestamp operations and timeouts. Currently `tinywasm/time` is missing:
+The `webtyp/agent` package (and other backend libraries) need to use `webtyp/time` instead of
+stdlib `time` for timestamp operations and timeouts. Currently `webtyp/time` is missing:
 - A `Duration` type (for timeout specification)
 - Time constants: `Second`, `Millisecond`, `Minute`
 - `UnixSec()` — current timestamp in Unix seconds (agent uses `time.Now().Unix()`)
@@ -332,7 +332,7 @@ const (
 ## Verification
 
 ```bash
-cd /home/cesar/Dev/Pkg/tinywasm/time && gotest .
+cd /home/cesar/Dev/Pkg/webtyp/time && gotest .
 ```
 
 All existing tests must still pass. Add tests for the new functions in `backStlib_test.go`
@@ -341,7 +341,7 @@ and `frontWasm_test.go` (via shared runner in `data_test.go`).
 
 ---
 
-## Step 4: Refactor `tinywasm/agent`
+## Step 4: Refactor `webtyp/agent`
 
 After both library plans are executed and published (new versions available), refactor the agent.
 
@@ -349,9 +349,9 @@ After both library plans are executed and published (new versions available), re
 
 ```
 require (
-    github.com/tinywasm/context v0.0.14  // (or whatever next version is after refactor)
-    github.com/tinywasm/fmt     v0.17.4
-    github.com/tinywasm/time    v0.3.4   // (or whatever next version is after refactor)
+    github.com/webtyp/context v0.0.14  // (or whatever next version is after refactor)
+    github.com/webtyp/fmt     v0.17.4
+    github.com/webtyp/time    v0.3.4   // (or whatever next version is after refactor)
     github.com/google/uuid      v1.6.0
     modernc.org/sqlite          v1.45.0
 )
@@ -371,8 +371,8 @@ MCPTimeout int64  // nanoseconds; use twtime.Second for convenience (e.g., 30*tw
 
 | Old import | New import |
 |-----------|-----------|
-| `"context"` | `twctx "github.com/tinywasm/context"` |
-| `"time"` | `twtime "github.com/tinywasm/time"` |
+| `"context"` | `twctx "github.com/webtyp/context"` |
+| `"time"` | `twtime "github.com/webtyp/time"` |
 
 ### API replacements per file
 
@@ -411,13 +411,13 @@ MCPTimeout int64  // nanoseconds; use twtime.Second for convenience (e.g., 30*tw
 ### Test file replacements
 
 **`setup_test.go`, `orchestrator_test.go`, `mock_memory_test.go`, `mock_mcp_test.go`:**
-- `import "context"` → `import twctx "github.com/tinywasm/context"`
+- `import "context"` → `import twctx "github.com/webtyp/context"`
 - `context.Background()` → `twctx.Background()`
 - `context.Context` → `twctx.Context`
 
 **`integration_test.go`:**
 - `import "time"` → keep for stdlib Timeout in OllamaClient (or use twtime)
-- `import "context"` → `import twctx "github.com/tinywasm/context"`
+- `import "context"` → `import twctx "github.com/webtyp/context"`
 
 ---
 
@@ -447,7 +447,7 @@ MCPTimeout int64  // nanoseconds; use twtime.Second for convenience (e.g., 30*tw
 2. Create `time/docs/DURATION_SUPPORT.md`
 3. Revert `agent/docs/IMPLEMENTATION.md` to correct isomorphic policy
 4. (Libraries must be implemented and published before step 5 can run)
-5. Refactor `tinywasm/agent` (steps above) after library versions are available
+5. Refactor `webtyp/agent` (steps above) after library versions are available
 
 ---
 
@@ -460,6 +460,6 @@ After step 3 only (doc creation):
 
 After step 5 (agent refactor):
 ```bash
-cd /home/cesar/Dev/Pkg/tinywasm/agent && gotest .
+cd /home/cesar/Dev/Pkg/webtyp/agent && gotest .
 ```
 All tests must pass with the new imports.

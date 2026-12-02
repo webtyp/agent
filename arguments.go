@@ -57,6 +57,20 @@ func (o *argsObject) EncodeFields(w model.FieldWriter) {
 // enum is chosen by the decision model, a string property gets the whole message (a search tool
 // reads it as its query), and any other property is left out.
 func (a *Agent) arguments(ctx *context.Context, msg string, tool llm.ToolDef) (string, error) {
+	if a.cfg.ScreenTools != nil && a.cfg.Writer != nil && tool.InputSchema != "" {
+		req, err := a.compileTurnContext(msg, tool)
+		if err != nil {
+			return "", err
+		}
+		resp, err := a.cfg.Writer.Generate(ctx, req)
+		if err != nil {
+			return "", fmt.Errf("agent: generate arguments: %w", err)
+		}
+		if fmt.TrimSpace(resp.Text) != "" {
+			return resp.Text, nil
+		}
+	}
+
 	var s schemaObject
 	if err := json.Decode(tool.InputSchema, &s); err != nil {
 		return "", fmt.Errf(errInputSchema, tool.Name, err)

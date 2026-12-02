@@ -42,6 +42,10 @@ func (a *Agent) Run(ctx *context.Context, sessionID, message string) (Reply, err
 		return a.say(ctx, sessionID, a.cfg.Texts.Refused)
 	}
 
+	if err := a.syncScreenTools(ctx); err != nil {
+		return Reply{}, err
+	}
+
 	tool, text, err := a.route(ctx, msg)
 	if err != nil {
 		return Reply{}, err
@@ -55,7 +59,7 @@ func (a *Agent) Run(ctx *context.Context, sessionID, message string) (Reply, err
 	}
 	call := llm.ToolCall{ID: a.idGen.NewID(), Name: tool.Name, Input: args}
 
-	if !a.registry.readOnly(tool.Name) {
+	if a.registry.asksFirst(tool.Name) {
 		injected, err := a.injected(ctx, msg)
 		if err != nil {
 			return Reply{}, err

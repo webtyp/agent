@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"webtyp.com/agentcontext"
 	"webtyp.com/time"
 
 	"webtyp.com/llm"
@@ -14,15 +15,20 @@ type Reply struct {
 	Text string
 	// Pending are the tool calls that change data, waiting for the person: show them and call Confirm or Decline. They have not run.
 	Pending []llm.ToolCall
+	// Changes are the structured record changes applied during this turn (D14 result card).
+	Changes []AppliedChange
 }
 
 // Agent is the entry point for all agent operations.
 // Constructed via New(cfg Config) — the only wiring point for concrete implementations.
 type Agent struct {
-	cfg      Config
-	mem      MemoryStore
-	registry *mcpRegistry
-	idGen    model.IDGenerator
+	cfg              Config
+	mem              MemoryStore
+	registry         *mcpRegistry
+	idGen            model.IDGenerator
+	screen           agentcontext.ScreenContext
+	enabledTools     []string
+	hasEnabledFilter bool
 }
 
 // Knowledge is a semantic fact or rule stored in the knowledge table.
@@ -63,6 +69,8 @@ type Config struct {
 	Candidates int       // tools the decision model chooses among, 1..9 (default 5)
 
 	LocalTools  []Tool
+	ScreenTools ToolSource                  // optional: dynamic tools of the active screen (WebMCP reader, D15)
+	Session     agentcontext.SessionContext // optional: app and local user name for D19 turn context
 	MCPHandlers []MCPServer
 	MCPServers  []string
 	// MCPClients are MCP servers reached through a client the application built:

@@ -56,7 +56,7 @@ first.
 - [Hybrid agent design (español)](docs/HYBRID_DESIGN.md) — a decision model drives, code and templates answer ([flow](docs/diagrams/HYBRID_FLOW.md))
 
 ### History
-- [Isomorphic compatibility refactor](docs/history/ISOMORPHIC-COMPATIBILITY.md): executed (written when the project was named `tinywasm`).
+- [Isomorphic compatibility refactor](docs/history/ISOMORPHIC-COMPATIBILITY.md): executed (written when the project was named `webtyp`).
 
 ### Moved to their own repositories
 Semantic search → [`webtyp/retrieval`](https://github.com/webtyp/retrieval) ·
