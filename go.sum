@@ -28,5 +28,5 @@ webtyp.com/router v0.5.22 h1:hat5BfGYx9nACnZqDxmXur0Uy1a8hbCuK9BCJ/Nb6CY=
 webtyp.com/router v0.5.22/go.mod h1:7mo+oAGvRNe4prwmLDouVg/Im6Zy0PVXo+WL1OL2aWg=
 webtyp.com/time v0.6.8 h1:WEFpKYfg4+HvjcWsx/BIk7rYoTDuMeZtKoKXLz2M8iA=
 webtyp.com/time v0.6.8/go.mod h1:x5ac3DVAdZiNQVP4KYhS+vBSQUejGkDOYJfy4zqSaRQ=
-webtyp.com/unixid v0.3.1 h1:qQBK0nWeTme94GPQl4Ixlo5dlmWI7ZByG0Xwsjqtyas=
-webtyp.com/unixid v0.3.1/go.mod h1:JHhFQ/vT5KoLq0CKwAMGadZyxTzuAyjgtGnXzRP28ac=
+webtyp.com/unixid v0.3.6 h1:/y6I3f0dItpPPAKuj0L9cOzr+1Rm41LZRZbe5QrKxNA=
+webtyp.com/unixid v0.3.6/go.mod h1:l3nXShIFRFx73LvidtDdgV0BQgxd9TZpBLWzXBbc2c4=
