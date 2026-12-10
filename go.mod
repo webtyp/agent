@@ -21,5 +21,5 @@ require (
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
-	webtyp.com/router v0.5.22 // indirect
+	webtyp.com/router v0.5.23 // indirect
 )
