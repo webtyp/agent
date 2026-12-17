@@ -8,8 +8,8 @@ require (
 	webtyp.com/fmt v1.0.4
 	webtyp.com/json v0.5.40
 	webtyp.com/llm v0.2.7
-	webtyp.com/mcp v0.3.56
-	webtyp.com/model v0.2.35
+	webtyp.com/mcp v0.3.57
+	webtyp.com/model v0.2.36
 	webtyp.com/time v0.6.8
 	webtyp.com/unixid v0.3.7
 )
@@ -21,5 +21,5 @@ require (
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
-	webtyp.com/router v0.5.27 // indirect
+	webtyp.com/router v0.5.28 // indirect
 )
